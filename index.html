@@ -1,0 +1,58 @@
+<!doctype html>
+
+
+<label for="email">Email</label>
+<input id="email" name="email" type="email" required />
+
+
+<label for="message">Message</label>
+<textarea id="message" name="message" rows="5" required></textarea>
+
+
+<button type="submit">Submit</button>
+</form>
+
+
+<p id="status"></p>
+
+
+<script>
+const WEB_APP_URL = 'REPLACE_WITH_WEB_APP_URL'; // <<< replace me
+
+
+document.getElementById('contact').addEventListener('submit', async function(e){
+e.preventDefault();
+const statusEl = document.getElementById('status');
+statusEl.textContent = 'Sending...';
+
+
+const data = {
+name: document.getElementById('name').value.trim(),
+email: document.getElementById('email').value.trim(),
+message: document.getElementById('message').value.trim()
+};
+
+
+try {
+const res = await fetch(WEB_APP_URL, {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify(data)
+});
+const json = await res.json();
+if (json.status === 'success'){
+statusEl.className = 'success';
+statusEl.textContent = 'Saved to Google Sheets!';
+e.target.reset();
+} else {
+statusEl.className = 'error';
+statusEl.textContent = 'Error: ' + (json.message || 'unknown');
+}
+} catch (err){
+statusEl.className = 'error';
+statusEl.textContent = 'Network error: ' + err.message;
+}
+});
+</script>
+</body>
+</html>
